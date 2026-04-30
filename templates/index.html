@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANALYSE DE DONNEES | UY1 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBlue: '#020617',
+                        neonBlue: '#3b82f6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #020617; 
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 50% -20%, #1e3a8a 0%, #020617 80%);
+            min-height: 100vh;
+        }
+
+        .glass { 
+            background: rgba(15, 23, 42, 0.7); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(59, 130, 246, 0.2); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="pb-10">
+
+    <nav class="sticky top-0 z-50 glass border-b border-blue-500/10 px-4 md:px-8 py-4 mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl font-black tracking-tighter italic uppercase text-blue-500">
+                Data<span class="text-white">Collect</span>
+            </h1>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="tab('form')" id="t-form" class="px-4 py-2 rounded-xl transition-all duration-300 font-bold text-sm md:text-base text-blue-400 bg-blue-500/10 border border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.5)]">Saisie</button>
+                <button onclick="tab('data')" id="t-data" class="px-4 py-2 rounded-xl transition-all duration-300 font-bold text-sm md:text-base text-slate-400 hover:text-white">Données</button>
+                <button onclick="tab('charts')" id="t-charts" class="px-4 py-2 rounded-xl transition-all duration-300 font-bold text-sm md:text-base text-slate-400 hover:text-white">Graphiques</button>
+                <button onclick="tab('insights')" id="t-insights" class="px-4 py-2 rounded-xl transition-all duration-300 font-bold text-sm md:text-base text-slate-400 hover:text-white">Insights</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8">
+        
+        <section id="tab-form" class="tab-content fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[60vh]">
+                <div class="space-y-6 text-center lg:text-left">
+                    <h2 class="text-5xl md:text-7xl font-black tracking-tight leading-none">
+                        <span class="text-blue-500">Collecter,</span><br>
+                        <span class="text-white">Analyser,</span><br>
+                        <span class="text-emerald-500">S'améliorer.</span>
+                    </h2>
+                    <p class="text-lg md:text-xl text-slate-400 max-w-md mx-auto lg:mx-0">
+                        Améliorez votre performance dans vos activités grâce à nos conseils basés sur vos données réelles.
+                    </p>
+                </div>
+
+                <div class="glass p-6 md:p-10 rounded-[2.5rem]">
+                    <h3 class="text-xl font-bold text-white mb-6">Formulaire</h3>
+                    <form id="dataForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] font-bold uppercase text-blue-400 ml-1">Âge</label>
+                            <input type="number" id="age" min="15" max="100" placeholder="Ex:18" class="bg-slate-900/50 border border-slate-700 p-3 rounded-xl outline-none focus:border-blue-500 transition-all text-sm" required>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] font-bold uppercase text-blue-400 ml-1">Genre</label>
+                            <select id="sexe" class="bg-slate-900/50 border border-slate-700 p-3 rounded-xl outline-none focus:border-blue-500 transition-all text-sm">
+                                <option value="M">Masculin</option>
+                                <option value="F">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] font-bold uppercase text-blue-400 ml-1">temps de travail (h/semaine)</label>
+                            <input type="number" step="0.1" id="travail" min="0" max="168" placeholder="Ex:65" class="bg-slate-900/50 border border-slate-700 p-3 rounded-xl outline-none focus:border-blue-500 transition-all text-sm" required>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] font-bold uppercase text-blue-400 ml-1">temps de distraction (h/semaine)</label>
+                            <input type="number" step="0.1" id="dist" min="0" max="168" placeholder="Ex:15" class="bg-slate-900/50 border border-slate-700 p-3 rounded-xl outline-none focus:border-blue-500 transition-all text-sm" required>
+                        </div>
+                        <div class="col-span-1 md:col-span-2 flex flex-col gap-1">
+                            <label class="text-[10px] font-bold uppercase text-blue-400 ml-1">Performance (%)</label>
+                            <input type="number" step="0.1" id="perf" min="0" max="100" placeholder="Ex:65" class="bg-slate-900/50 border border-slate-700 p-3 rounded-xl outline-none focus:border-blue-500 transition-all text-sm" required>
+                        </div>
+                        <button type="submit" class="col-span-1 md:col-span-2 bg-blue-600 hover:bg-blue-500 text-white font-black uppercase tracking-widest p-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 mt-2 active:scale-95 text-sm">
+                            Synchroniser
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-data" class="tab-content hidden glass rounded-3xl overflow-hidden fade-in">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-blue-500/5 text-[10px] font-bold text-blue-400 uppercase tracking-widest border-b border-blue-500/10">
+                        <tr>
+                            <th class="p-5">ID</th><th class="p-5">Profil</th><th class="p-5">Travail</th><th class="p-5">Distraction</th><th class="p-5">Score</th><th class="p-5">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-body" class="text-slate-300 divide-y divide-blue-500/5 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-charts" class="tab-content hidden fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass p-6 rounded-3xl">
+                    <h3 class="text-xs font-bold text-blue-400 mb-4 uppercase">Évolution Performance</h3>
+                    <div class="chart-container"><canvas id="c1"></canvas></div>
+                </div>
+                <div class="glass p-6 rounded-3xl">
+                    <h3 class="text-xs font-bold text-blue-400 mb-4 uppercase">Volume de Travail</h3>
+                    <div class="chart-container"><canvas id="c2"></canvas></div>
+                </div>
+                <div class="glass p-6 rounded-3xl">
+                    <h3 class="text-xs font-bold text-blue-400 mb-4 uppercase">Corrélation Travail/Perf</h3>
+                    <div class="chart-container"><canvas id="c3"></canvas></div>
+                </div>
+                <div class="glass p-6 rounded-3xl">
+                    <h3 class="text-xs font-bold text-blue-400 mb-4 uppercase">Radar de Cohorte</h3>
+                    <div class="chart-container"><canvas id="c4"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-insights" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass p-8 rounded-3xl text-center border-t-4 border-blue-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Moyenne des performances</p>
+                    <h3 id="stat-moy" class="text-4xl font-black mt-2 text-blue-500">0%</h3>
+                </div>
+                <div class="glass p-8 rounded-3xl text-center border-t-4 border-emerald-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Correlation entre le temps de distraction et la performance </p>
+                    <h3 id="stat-med" class="text-4xl font-black mt-2 text-emerald-500">0%</h3>
+                </div>
+                <div class="glass p-8 rounded-3xl text-center border-t-4 border-orange-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Données</p>
+                    <h3 id="stat-cnt" class="text-4xl font-black mt-2 text-orange-500">0</h3>
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-3xl">
+                <h3 class="text-xl font-bold text-white mb-6">Modèles Prédictifs (Régression)</h3>
+                <div id="formulas" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 font-mono text-sm text-blue-300"></div>
+                <h3 class="text-xl font-bold text-white mb-4 italic">Nos Conseils pour vous</h3>
+                <ul id="insight-list" class="space-y-3"></ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-20 py-8 text-center opacity-40">
+        <p class="text-[10px] font-bold uppercase tracking-[0.4em]">UY1 • COMPUTER SCIENCE • 2026</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
